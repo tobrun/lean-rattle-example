@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "pricing",
+    visibility = ["//tests:__pkg__"],
+    deps = [
+        "//gate",
+        "//approved",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The first attempt. It builds: it is safe, it is total, and its contract says what it does.
+rattle_library(
+    name = "attempt_1",
+    visibility = ["//walkthrough:__subpackages__"],
+    deps = ["//approved"],
+)

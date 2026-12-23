@@ -1,0 +1,47 @@
+//! Prices one order per line of its input. It speaks the protocol of the Lean example's oracle:
+//!
+//!   request:   <product price> <shipping> [P<percent> | A<cents>]...
+//!   response:  <discount> <product total> <shipping> <total>
+//!
+//! For example, `10000 500 P40 A300` gives `4300 5700 500 6200`.
+//!
+//! This file is in Rattle's Rust dialect. It is proven memory safe, but not that it parses or
+//! prints correctly. Only what `gate::checkout` returns has a contract.
+
+#![dialect(Rust)]
+
+use std::io::{self, BufRead};
+
+use approved::{Coupon, Order};
+
+fn parse_coupon(word: &str) -> Option<Coupon> {
+    if let Some(percent) = word.strip_prefix('P') {
+        percent.parse::<i32>().ok().map(Coupon::PercentOff)
+    } else if let Some(cents) = word.strip_prefix('A') {
+        cents.parse::<i32>().ok().map(Coupon::AmountOff)
+    } else {
+        None
+    }
+}
+
+fn answer(line: &str) -> Option<String> {
+    let mut words = line.split_whitespace();
+    let product_price = words.next()?.parse::<u32>().ok()?;
+    let shipping = words.next()?.parse::<u32>().ok()?;
+    let mut coupons = Vec::new();
+    for word in words {
+        coupons.push(parse_coupon(word)?);
+    }
+    let receipt = gate::checkout(Order { product_price, shipping }, &coupons);
+    Some(format!("{} {} {} {}", receipt.discount, receipt.product_total, receipt.shipping, receipt.total))
+}
+
+fn main() {
+    for line in io::stdin().lock().lines() {
+        let Ok(line) = line else { return };
+        match answer(&line) {
+            Some(response) => println!("{response}"),
+            None => println!("error: expected <product price> <shipping> [P<percent> | A<cents>]..."),
+        }
+    }
+}

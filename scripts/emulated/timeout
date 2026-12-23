@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rattle's test runner starts each test as `timeout SECONDS HARNESS TEST`. With RUN_UNDER set, the
+# Makefile puts this in front of the real one, to run HARNESS under the emulator.
+seconds=$1
+shift
+exec /usr/bin/timeout "$seconds" $RUN_UNDER "$@"

@@ -1,0 +1,67 @@
+//! AGENT-OWNED IMPLEMENTATION.
+//!
+//! Coupon stacking at checkout. The contracts below are about this code, and the build checks
+//! their proofs. There is no separate model to keep in sync.
+
+#![targets("x86_64-linux")]
+
+use approved::{Coupon, Order, Receipt};
+
+#[cfg(test)]
+mod tests;
+
+/// What a single coupon asks for, before any limit is applied. Percentages round down.
+#[total]
+fn coupon_value(product_price: u32, coupon: Coupon) -> i64
+    ensures { result ≡ specs.coupon_value product_price coupon }
+{
+    match coupon {
+        Coupon::PercentOff(percent) => {
+            let hundredths = product_price as i64 * percent as i64;
+            // `/` rounds toward zero, so a negative value is counted from -1.
+            if hundredths >= 0 { hundredths / 100 } else { -1 - (-1 - hundredths) / 100 }
+        }
+        Coupon::AmountOff(cents) => cents as i64,
+    }
+}
+
+/// The combined discount all coupons ask for, before any limit is applied.
+///
+/// An `i128` holds the sum of as many coupons as memory can, whatever they are worth.
+#[total]
+fn requested_discount(product_price: u32, coupons: &[Coupon]) -> i128
+    ensures { result ≡ specs.requested product_price coupons.now }
+{
+    let mut requested: i128 = 0;
+    for &coupon in coupons {
+        requested += coupon_value(product_price, coupon) as i128;
+    }
+    requested
+}
+
+/// Prices an order with stacked coupons.
+#[total]
+pub fn checkout(order: Order, coupons: &[Coupon]) -> Receipt
+    ensures discount { result.discount ≡ specs.granted order.product_price coupons.now }
+    ensures product_total { result.discount + result.product_total ≡ order.product_price }
+    ensures shipping { result.shipping ≡ order.shipping }
+    ensures total { result.total ≡ result.product_total + result.shipping }
+    ensures cap { 2 * result.discount ≤ order.product_price }
+{
+    let requested = requested_discount(order.product_price, coupons);
+    let max_discount = order.product_price / 2;
+    let discount = if requested <= 0 {
+        0
+    } else if requested >= max_discount as i128 {
+        max_discount
+    } else {
+        requested as u32
+    };
+    let product_total = order.product_price - discount;
+    Receipt {
+        discount,
+        product_total,
+        shipping: order.shipping,
+        total: product_total as u64 + order.shipping as u64,
+    }
+}

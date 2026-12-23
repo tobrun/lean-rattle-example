@@ -1,0 +1,21 @@
+-- AGENT-OWNED. What the functions in `src/lib.rt` compute, exactly.
+-- The approved rules are in `approved/specs/Lib.antt`, and `gate` checks that this code meets them.
+
+from Prim.Native.Nat use min, ℕ, ◌/◌
+from Rattle.approved.types use AmountOff, Coupon, PercentOff
+from RattleIntegers.Integer use floor_div, pos, positive_part, ℤ, ◌*ℤ◌, ◌+ℤ◌
+from std.List use List, [], ◌∷◌
+
+-- `floor_div` rounds down, for negative values too.
+abbrev pub coupon_value : (product_price : ℕ) → Coupon → ℤ
+coupon_value product_price (PercentOff percent) = floor_div (pos product_price *ℤ percent) 100
+coupon_value _ (AmountOff cents) = cents
+
+abbrev pub requested : (product_price : ℕ) → List Coupon → ℤ
+requested _ [] = pos 0
+requested product_price (coupon ∷ rest) =
+    coupon_value product_price coupon +ℤ requested product_price rest
+
+-- `positive_part` is 0 for a negative number.
+abbrev pub granted : (product_price : ℕ) → List Coupon → ℕ
+granted product_price coupons = min (positive_part (requested product_price coupons)) (product_price / 2)

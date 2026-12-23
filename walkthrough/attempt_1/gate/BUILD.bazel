@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The gate of `//gate`, for the first attempt. It must NOT build: `make demo-failure` checks that.
+rattle_library(
+    name = "attempt_1_gate",
+    tags = ["manual"],
+    deps = [
+        "//approved",
+        "//walkthrough/attempt_1",
+    ],
+)

@@ -1,0 +1,7 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# HUMAN-OWNED. The vocabulary and the approved business rules.
+rattle_library(
+    name = "approved",
+    visibility = ["//visibility:public"],
+)

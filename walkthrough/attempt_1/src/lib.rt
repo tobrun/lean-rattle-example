@@ -1,0 +1,61 @@
+//! The agent's FIRST attempt, kept for the walkthrough. Do not ship this.
+//!
+//! It reads the issue as "no coupon may take more than 50% off" and caps each coupon by itself.
+//! Stacking two 40% coupons then takes 80% off. `gate/` asks the build to accept it, which fails,
+//! and `proofs/Lib.antt` proves that no proof could have fixed it.
+
+#![targets("x86_64-linux")]
+
+use approved::{Coupon, Order, Receipt};
+
+/// The discount of one coupon, capped at 50% of the product price.
+#[total]
+fn coupon_discount(product_price: u32, coupon: Coupon) -> u32
+    ensures { result ≡ specs.coupon_discount product_price coupon }
+{
+    let asked = match coupon {
+        Coupon::PercentOff(percent) => {
+            let hundredths = product_price as i64 * percent as i64;
+            if hundredths >= 0 { hundredths / 100 } else { -1 - (-1 - hundredths) / 100 }
+        }
+        Coupon::AmountOff(cents) => cents as i64,
+    };
+    let most = product_price / 2;
+    if asked <= 0 {
+        0
+    } else if asked >= most as i64 {
+        most
+    } else {
+        asked as u32
+    }
+}
+
+#[total]
+fn combined_discount(product_price: u32, coupons: &[Coupon]) -> u128
+    ensures { result ≡ specs.combined product_price coupons.now }
+{
+    let mut combined: u128 = 0;
+    for &coupon in coupons {
+        combined += coupon_discount(product_price, coupon) as u128;
+    }
+    combined
+}
+
+/// Prices an order with stacked coupons.
+#[total]
+pub fn checkout(order: Order, coupons: &[Coupon]) -> Receipt
+    ensures discount { result.discount ≡ specs.granted order.product_price coupons.now }
+    ensures product_total { result.discount + result.product_total ≡ order.product_price }
+    ensures shipping { result.shipping ≡ order.shipping }
+    ensures total { result.total ≡ result.product_total + result.shipping }
+{
+    let combined = combined_discount(order.product_price, coupons);
+    let discount = if combined >= order.product_price as u128 { order.product_price } else { combined as u32 };
+    let product_total = order.product_price - discount;
+    Receipt {
+        discount,
+        product_total,
+        shipping: order.shipping,
+        total: product_total as u64 + order.shipping as u64,
+    }
+}

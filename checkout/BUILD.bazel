@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "checkout",
+    visibility = ["//gate:__pkg__"],
+    deps = ["//approved"],
+)
+
+rattle_test(
+    name = "checkout_test",
+    crate = ":checkout",
+)

@@ -1,0 +1,6 @@
+-- AGENT-OWNED. The default tactic answers every goal of `src/lib.rt`, given the loop's invariant
+-- in `Invariants.antt`.
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

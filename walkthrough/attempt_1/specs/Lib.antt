@@ -1,0 +1,20 @@
+-- What the first attempt computes, exactly.
+
+from Prim.Native.Nat use min, ℕ, ◌+◌, ◌/◌
+from Rattle.approved.types use AmountOff, Coupon, PercentOff
+from RattleIntegers.Integer use floor_div, pos, positive_part, ℤ, ◌*ℤ◌
+from std.List use List, [], ◌∷◌
+
+abbrev pub asked : (product_price : ℕ) → Coupon → ℤ
+asked product_price (PercentOff percent) = floor_div (pos product_price *ℤ percent) 100
+asked _ (AmountOff cents) = cents
+
+abbrev pub coupon_discount : (product_price : ℕ) → Coupon → ℕ
+coupon_discount product_price coupon = min (positive_part (asked product_price coupon)) (product_price / 2)
+
+abbrev pub combined : (product_price : ℕ) → List Coupon → ℕ
+combined _ [] = 0
+combined product_price (coupon ∷ rest) = coupon_discount product_price coupon + combined product_price rest
+
+abbrev pub granted : (product_price : ℕ) → List Coupon → ℕ
+granted product_price coupons = min (combined product_price coupons) product_price

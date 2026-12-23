@@ -1,0 +1,12 @@
+"""Verified coupon stacking, as a Bazel module that uses Rattle's rules."""
+
+module(name = "lean_rattle_example")
+
+bazel_dep(name = "rules_shell", version = "0.8.0")
+
+# `make toolchain` puts Anthropic's source, at the commit in scripts/toolchain.sh, into .rattle.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = ".rattle/rattle",
+)

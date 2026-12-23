@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# HUMAN-OWNED VERIFICATION GATE.
+#
+# This target builds only if the shipped checkout is proven to meet the approved spec. The rule
+# itself closes the loopholes: a proved crate can't depend on one with `proved = False`, and an
+# axiom that a dependency uses has to be listed here too. This target lists none.
+rattle_library(
+    name = "gate",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//checkout",
+        "//approved",
+    ],
+)

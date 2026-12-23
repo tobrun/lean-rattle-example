@@ -1,0 +1,23 @@
+name: spec-guard
+
+# The proofs don't run here: Rattle has no official binaries, and its bootstrap needs more memory
+# than a hosted runner has. See "Continuous verification" in README.md.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  spec-guard:
+    name: Human-owned spec is unchanged
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check protected paths
+        if: "!contains(github.event.pull_request.labels.*.name, 'spec-change-approved')"
+        run: scripts/check_protected_paths.sh "origin/${{ github.base_ref }}"

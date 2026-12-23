@@ -1,0 +1,27 @@
+-- HUMAN-OWNED SPECIFICATION - protected by CODEOWNERS.
+--
+-- The approved, mathematical statement of what "correct" means for coupon stacking at checkout.
+-- It translates the issue in `docs/issue.md` into precise properties, which `gate/src/lib.rt`
+-- demands of the code that ships.
+--
+-- A `u32` or a `u64` is a natural number here, so no amount on a receipt can be negative.
+-- Subtraction of natural numbers stops at 0, which could hide a bug, so the rules only add.
+
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌≤◌
+from Rattle.approved.types use Order, Receipt
+from std.Path use ◌≡◌
+
+-- The receipt adds up: the reported discount is the discount actually applied.
+-- With amounts that can't be negative, this is also issue rule 1: never a negative order total.
+abbrev pub AddsUp : Order → Receipt → Type 0
+AddsUp order receipt =
+    (receipt.discount + receipt.product_total ≡ order.product_price)
+    × (receipt.total ≡ receipt.product_total + receipt.shipping)
+
+-- Issue rule 2: the combined discount never exceeds 50% of the product price.
+abbrev pub WithinCap : Order → Receipt → Type 0
+WithinCap order receipt = 2 * receipt.discount ≤ order.product_price
+
+-- Issue rule 3: discounts never apply to shipping costs.
+abbrev pub ShippingUntouched : Order → Receipt → Type 0
+ShippingUntouched order receipt = receipt.shipping ≡ order.shipping

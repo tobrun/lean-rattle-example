@@ -1,0 +1,40 @@
+//! HUMAN-OWNED - protected by CODEOWNERS.
+//!
+//! The types that a checkout works with. The rules about them are in `specs/Lib.antt`.
+//! All money is in integer cents.
+
+#![targets("x86_64-linux")]
+
+/// What the customer is buying, before any coupon is applied.
+#[derive(Clone, Copy, Drop)]
+pub struct Order {
+    /// Price of the products in the cart, in cents.
+    pub product_price: u32,
+    /// Shipping cost, in cents.
+    pub shipping: u32,
+}
+
+/// A discount coupon.
+///
+/// The values are deliberately unconstrained: the rules must hold even for nonsensical coupons,
+/// such as 900% off or a negative amount.
+#[derive(Clone, Copy, Drop)]
+pub enum Coupon {
+    /// A percentage off the product price, for example `PercentOff(20)`.
+    PercentOff(i32),
+    /// A fixed amount off the product price, in cents.
+    AmountOff(i32),
+}
+
+/// What the customer is charged.
+#[derive(Clone, Copy, Drop)]
+pub struct Receipt {
+    /// Total discount granted across all stacked coupons, in cents.
+    pub discount: u32,
+    /// What is charged for the products, in cents.
+    pub product_total: u32,
+    /// What is charged for shipping, in cents.
+    pub shipping: u32,
+    /// The order total, in cents. It is wider, so that no order can overflow it.
+    pub total: u64,
+}

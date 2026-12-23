@@ -1,0 +1,18 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌≤◌
+from Rattle.approved.types use Coupon, PercentOff
+from Rattle.attempt_1.specs use granted
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from RattleIntegers.Integer use pos
+from std.List use List, [], ◌∷◌
+
+-- Two 40% coupons on an order of 100.00 take 80.00 off. So this attempt breaks the cap, and no
+-- cleverer proof could have made the gate accept it.
+pub breaks_the_cap :
+    ¬ ((product_price : ℕ) (coupons : List Coupon)
+      → 2 * granted product_price coupons ≤ product_price)
+breaks_the_cap holds =
+    let too_much : 2 * 8000 ≤ 10000 = holds 10000 [ PercentOff (pos 40), PercentOff (pos 40) ] in
+    absurd (omega only too_much)

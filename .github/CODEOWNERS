@@ -1,0 +1,10 @@
+# The approved rules, the gate that enforces them, and the pipeline that runs
+# the gate are human-owned. Combined with a branch protection rule that
+# requires code owner review, no agent can merge a change to these files.
+/approved/       @tobrun
+/gate/           @tobrun
+/MODULE.bazel    @tobrun
+/.bazelrc        @tobrun
+/.bazelversion   @tobrun
+/.github/        @tobrun
+/scripts/        @tobrun

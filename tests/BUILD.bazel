@@ -1,0 +1,18 @@
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# The Rattle program has to give the answers that the Lean example's verified model gave.
+sh_test(
+    name = "same_as_lean_test",
+    size = "small",
+    srcs = ["same_as_lean.sh"],
+    args = [
+        "$(rootpath //cli:pricing)",
+        "$(rootpath requests.txt)",
+        "$(rootpath lean_answers.txt)",
+    ],
+    data = [
+        "lean_answers.txt",
+        "requests.txt",
+        "//cli:pricing",
+    ],
+)

@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌≤◌
+from Rattle.checkout.crate.given use requested_discount-given
+from Rattle.checkout.specs use requested
+from RattleIntegers.Integer use negative_part, positive_part, ◌+ℤ◌
+from native.List use length
+from std.Path use ◌≡◌
+
+-- No coupon asks for more than this, in either direction: 2 ^ 63.
+abbrev largest : ℕ
+largest = 9223372036854775808
+
+-- The sum so far, plus what the coupons that are left ask for, is what all of them ask for.
+-- And the sum leaves room for each coupon that is left.
+abbrev pub requested_discount {𝓁} : requested_discount-given {𝓁, _}
+requested_discount = record {
+  loop-coupon = λ now.
+    (now.requested +ℤ requested now.product_price now.coupon-iterator
+      ≡ requested now.product_price now.coupons.now)
+    × (positive_part now.requested + length now.coupon-iterator * largest
+      ≤ length now.coupons.now * largest)
+    × (negative_part now.requested + length now.coupon-iterator * largest
+      ≤ length now.coupons.now * largest);
+}

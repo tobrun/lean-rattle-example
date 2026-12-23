@@ -1,0 +1,21 @@
+//! HUMAN-OWNED VERIFICATION GATE - protected by CODEOWNERS.
+//!
+//! This is the only checkout that programs may use. It adds nothing to the agent's code but the
+//! approved contract, for every order and every possible list of coupons:
+//! no `requires`, so no input is excluded, and `#[total]`, so it always returns and never panics.
+
+#![targets("x86_64-linux")]
+
+use approved::{Coupon, Order, Receipt};
+
+ghost { use Rattle.approved.specs as rules };
+
+/// Prices an order with stacked coupons.
+#[total]
+pub fn checkout(order: Order, coupons: &[Coupon]) -> Receipt
+    ensures adds_up { rules.AddsUp order result }
+    ensures within_cap { rules.WithinCap order result }
+    ensures shipping_untouched { rules.ShippingUntouched order result }
+{
+    checkout::checkout(order, coupons)
+}
